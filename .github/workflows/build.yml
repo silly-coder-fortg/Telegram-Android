@@ -14,16 +14,20 @@ jobs:
           fetch-depth: 0
           submodules: recursive
 
-      - name: Bump version, LAYER and package config
+      - name: Bump version, LAYER, API keys and package config
         run: |
           git fetch origin master
           NEW_LAYER=$(git show origin/master:TMessagesProj/src/main/java/org/telegram/tgnet/TLRPC.java | grep -oE 'LAYER = [0-9]+' | head -n 1)
           NEW_BUILD=$(git show origin/master:TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java | grep -oE 'BUILD_VERSION = [0-9]+' | head -n 1)
           NEW_VER=$(git show origin/master:TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java | grep -oE 'BUILD_VERSION_STRING = "[^"]+"' | head -n 1)
-          echo "Updating to $NEW_LAYER, $NEW_BUILD, $NEW_VER"
+          VER_NUM=$(echo "$NEW_VER" | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
+          echo "Updating to $NEW_LAYER, $NEW_BUILD, $NEW_VER ($VER_NUM)"
           sed -i "s/LAYER = [0-9]\+/$NEW_LAYER/g" TMessagesProj/src/main/java/org/telegram/tgnet/TLRPC.java
           sed -i "s/BUILD_VERSION = [0-9]\+/$NEW_BUILD/g" TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
           sed -i "s/BUILD_VERSION_STRING = \"[^\"]*\"/$NEW_VER/g" TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
+          sed -i 's/APP_ID = [0-9]\+;/APP_ID = 6;/g' TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
+          sed -i 's/APP_HASH = "[^"]*";/APP_HASH = "eb06d4abfb49dc3eeb1aeb98ae0f581e";/g' TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
+          sed -i "s/11\.14\.1/$VER_NUM/g" TMessagesProj/jni/tgnet/ConnectionsManager.cpp
           sed -i 's/".web"/".classic"/g' TMessagesProj_AppStandalone/build.gradle
           find . -name "AndroidManifest.xml" -exec sed -i 's/org\.telegram\.messenger\.permission\./org.telegram.messenger.classic.permission./g' {} +
           python3 -c '
