@@ -17,10 +17,13 @@ jobs:
       - name: Bump version and LAYER only
         run: |
           git fetch origin master
-          git checkout origin/master -- TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
           NEW_LAYER=$(git show origin/master:TMessagesProj/src/main/java/org/telegram/tgnet/TLRPC.java | grep -oE 'LAYER = [0-9]+' | head -n 1)
-          echo "Updating to $NEW_LAYER"
+          NEW_BUILD=$(git show origin/master:TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java | grep -oE 'BUILD_VERSION = [0-9]+' | head -n 1)
+          NEW_VER=$(git show origin/master:TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java | grep -oE 'BUILD_VERSION_STRING = "[^"]+"' | head -n 1)
+          echo "Updating to $NEW_LAYER, $NEW_BUILD, $NEW_VER"
           sed -i "s/LAYER = [0-9]\+/$NEW_LAYER/g" TMessagesProj/src/main/java/org/telegram/tgnet/TLRPC.java
+          sed -i "s/BUILD_VERSION = [0-9]\+/$NEW_BUILD/g" TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
+          sed -i "s/BUILD_VERSION_STRING = \"[^\"]*\"/$NEW_VER/g" TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
