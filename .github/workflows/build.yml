@@ -31,13 +31,13 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build Arm64 APK
+      - name: Build Standalone APK
         run: |
           chmod +x gradlew
-          ./gradlew assembleArm64Release
+          ./gradlew :TMessagesProj_AppStandalone:assembleAfatRelease
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Telegram-11.14-arm64
-          path: TMessagesProj_AppStandalone/build/outputs/apk/arm64/release/*.apk
+          name: Telegram-11.14
+          path: TMessagesProj_AppStandalone/build/outputs/apk/afat/release/*.apk
