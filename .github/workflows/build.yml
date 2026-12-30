@@ -14,11 +14,11 @@ jobs:
           fetch-depth: 0
           submodules: recursive
 
-      - name: Update protocol from master
+      - name: Update Java protocol from master
         run: |
           git fetch origin master
-          git checkout origin/master -- TMessagesProj/src/main/java/org/telegram/tgnet/
-          git checkout origin/master -- TMessagesProj/jni/tgnet/
+          git checkout origin/master -- TMessagesProj/src/main/java/org/telegram/tgnet/TLRPC.java
+          git checkout origin/master -- TMessagesProj/src/main/java/org/telegram/tgnet/TLClassStore.java
           git checkout origin/master -- TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
 
       - name: Set up JDK 17
