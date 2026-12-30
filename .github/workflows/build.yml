@@ -1,0 +1,42 @@
+name: Build Classic Telegram APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout classic-11.14
+        uses: actions/checkout@v4
+        with:
+          ref: classic-11.14
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: Update protocol from master
+        run: |
+          git fetch origin master
+          git checkout origin/master -- TMessagesProj/src/main/java/org/telegram/tgnet/
+          git checkout origin/master -- TMessagesProj/jni/tgnet/
+          git checkout origin/master -- TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleAfatRelease
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Telegram-11.14
+          path: TMessagesProj_AppStandalone/build/outputs/apk/afat/release/*.apk
