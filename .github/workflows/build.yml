@@ -17,27 +17,22 @@ jobs:
       - name: Bump version, LAYER, API keys and package config
         run: |
           git fetch origin master
-          git show origin/master:TMessagesProj/src/main/java/org/telegram/tgnet/TLRPC.java > /tmp/new_tlrpc.java
           git show origin/master:TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java > /tmp/new_buildvars.java
           python3 - << 'EOF'
           import re, json, copy, glob, os
 
-          new_tlrpc = open("/tmp/new_tlrpc.java", encoding="utf-8").read()
           new_bv = open("/tmp/new_buildvars.java", encoding="utf-8").read()
-
-          m_layer = re.search(r"LAYER\s*=\s*(\d+)", new_tlrpc)
           m_build = re.search(r"BUILD_VERSION\s*=\s*(\d+)", new_bv)
           m_ver = re.search(r'BUILD_VERSION_STRING\s*=\s*"([^"]+)"', new_bv)
 
-          layer = m_layer.group(1) if m_layer else None
+          layer = "212"
           build = m_build.group(1) if m_build else None
           ver = m_ver.group(1) if m_ver else None
           print(f"Target: LAYER={layer}, BUILD={build}, VER={ver}")
 
           tlrpc_path = "TMessagesProj/src/main/java/org/telegram/tgnet/TLRPC.java"
           txt = open(tlrpc_path, encoding="utf-8").read()
-          if layer:
-              txt = re.sub(r"LAYER\s*=\s*\d+", f"LAYER = {layer}", txt)
+          txt = re.sub(r"LAYER\s*=\s*\d+", f"LAYER = {layer}", txt)
           open(tlrpc_path, "w", encoding="utf-8").write(txt)
 
           bv_path = "TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java"
